@@ -1,0 +1,20 @@
+{
+  "seed": 42,
+  "batch_size": 8,
+  "max_epochs": 10,
+  "optimizer": "Adam",
+  "adam_betas": [0.9, 0.999],
+  "weight_decay": 0,
+  "patience": 3,
+  "cnn_warmup_epochs": 2,
+  "runs": [
+    {"id": "E1", "model": "efficientnet_b0", "lr": 0.0001, "augment": true, "frozen": false},
+    {"id": "E2", "model": "efficientnet_b0", "lr": 0.0003, "augment": true, "frozen": false},
+    {"id": "X1", "model": "xception", "lr": 0.0001, "augment": true, "frozen": false},
+    {"id": "X2", "model": "xception", "lr": 0.0003, "augment": true, "frozen": false},
+    {"id": "G1", "model": "gend_clip", "lr": 0.0001, "augment": true, "frozen": false},
+    {"id": "G2", "model": "gend_clip", "lr": 0.0003, "augment": true, "frozen": false},
+    {"id": "E1-no-augmentation", "model": "efficientnet_b0", "lr": 0.0001, "augment": false, "frozen": false},
+    {"id": "E1-frozen", "model": "efficientnet_b0", "lr": 0.0001, "augment": true, "frozen": true}
+  ]
+}

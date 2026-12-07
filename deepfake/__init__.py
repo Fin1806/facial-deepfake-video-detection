@@ -1,0 +1,1 @@
+"""Facial deepfake detection project."""
