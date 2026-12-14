@@ -166,7 +166,7 @@ def verify_demo(args):
     checks = []
     with TemporaryDirectory() as upload_parent, TestClient(create_app(upload_parent)) as client:
         if client.get("/").status_code != 200:
-            raise RuntimeError("Gradio page could not be served.")
+            raise RuntimeError("The web page could not be served.")
         for label in (0, 1):
             for entry in timed:
                 if entry["label"] != label or entry["score"] is None:
@@ -184,7 +184,9 @@ def verify_demo(args):
                 response.raise_for_status()
                 if any(Path(upload_parent).iterdir()):
                     raise RuntimeError("The server did not clear its temporary upload.")
-                result = response.json()
+                result = json.loads(response.text.splitlines()[-1])
+                if result.pop("stage") != "result":
+                    raise RuntimeError(f"The assessment failed: {result['detail']}")
                 if result["result"] != "Unable to assess":
                     checks.append({"video_id": row.video_id, "official_label": row.label} | result)
                     break
@@ -196,6 +198,23 @@ def verify_demo(args):
     write_json(args.work / "demo-verification.json", {"device": "cpu", "checks": checks,
                                                      "unsupported_extension_status": bad.status_code, "uploads_removed": True})
     print(f"CPU demo endpoint verified on {len(checks)} authorized videos.")
+
+
+def bundle(args):
+    from .bundle import bundle_runs
+
+    demo = bundle_runs(args.run, args.bundle, args.main)
+    for entry in demo["models"]:
+        print(f"Bundled run {entry['run']} ({entry['model']}, epoch {entry['best_epoch']}, "
+              f"threshold {entry['threshold']:.4f}){' as the main model' if entry['main'] else ''}")
+    print(f"Bundle written to {args.bundle}")
+
+
+def stage(args):
+    from .bundle import stage_space
+
+    files = stage_space(PROJECT, args.bundle, args.out)
+    print(f"Staged {len(files)} files for the Space in {args.out}")
 
 
 def report(args):
@@ -241,6 +260,16 @@ def main():
         demo_parser = commands.add_parser(name)
         demo_parser.add_argument("--bundle", type=Path, default=PROJECT / "deployment")
         demo_parser.set_defaults(action=action)
+    bundle_parser = commands.add_parser("bundle-run", help="Bundle trained runs' checkpoints for the web app")
+    bundle_parser.add_argument("--run", type=Path, nargs="+", required=True,
+                               help="Run folders with result.json, e.g. .../runs/G1-full .../runs/X1-full")
+    bundle_parser.add_argument("--main", help="Run that gives the verdict (default: the GenD-CLIP run)")
+    bundle_parser.add_argument("--bundle", type=Path, default=PROJECT / "deployment")
+    bundle_parser.set_defaults(action=bundle)
+    stage_parser = commands.add_parser("stage-space", help="Copy the app and its bundle into a folder for a Docker Space")
+    stage_parser.add_argument("--out", type=Path, required=True)
+    stage_parser.add_argument("--bundle", type=Path, default=PROJECT / "deployment")
+    stage_parser.set_defaults(action=stage)
     report_parser = commands.add_parser("report")
     report_parser.add_argument("--verify", action="store_true")
     report_parser.set_defaults(action=report)

@@ -1,0 +1,12 @@
+.git
+.venv
+.ipynb_checkpoints
+__pycache__
+*.pyc
+*.ipynb
+data
+work
+tests
+.env
+.DS_Store
+usability_feedback.csv

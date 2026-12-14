@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Face-swap video detector</title>
+  <link rel="preload" href="static/fonts/IBMPlexMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="static/app.css">
+</head>
+<body data-state="choose">
+  <header class="bar">
+    <span class="wordmark" aria-label="faceswap scan"><span class="prompt" aria-hidden="true">&gt;</span> faceswap --scan</span>
+    <a href="#about" class="bar-link">About the model</a>
+  </header>
+
+  <main class="layout">
+    <section class="stage" aria-label="Video">
+      <div class="well" id="well">
+      <label class="dropzone" id="dropzone" for="clip-file">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+        <span>Drop an MP4 here</span>
+        <span class="muted">or choose a file</span>
+      </label>
+      <video id="clip-preview" controls playsinline preload="metadata" hidden aria-label="Preview of the chosen video"></video>
+      </div>
+
+      <figure class="timeline" id="timeline" hidden>
+        <div class="frame-picker" id="frame-picker" role="group" aria-label="Show frame scores for" hidden></div>
+        <div class="bars" id="bars" role="group" aria-label="Sampled frames">
+          <div class="threshold-line" id="threshold-line" hidden></div>
+        </div>
+        <figcaption class="timeline-caption">
+          <span id="timeline-text" class="muted small"></span>
+          <span class="legend muted small" id="legend" hidden><span><span class="key above"></span>above threshold</span><span><span class="key below"></span>below</span><span><span class="key none"></span>no face</span></span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="panel" aria-labelledby="page-title">
+      <h1 id="page-title">Face-swap video detector</h1>
+      <p class="muted intro">Finds the main face in a short video and scores whether it may have been swapped.</p>
+
+      <div class="file-row">
+        <input id="clip-file" type="file" accept=".mp4,video/mp4" aria-describedby="clip-limit field-error" class="visually-hidden">
+        <label for="clip-file" class="button secondary" id="choose-button">Choose video</label>
+        <p id="clip-limit" class="muted small">MP4, up to 50 MB and 60 seconds</p>
+      </div>
+      <p id="file-details" class="file-details" hidden><span id="file-name"></span> <span id="file-meta" class="muted"></span></p>
+      <p id="field-error" class="field-error" role="alert" hidden></p>
+
+      <button id="analyze" type="button" class="button primary" hidden>Analyze video</button>
+
+      <div id="progress" class="progress" hidden>
+        <ol class="stages">
+          <li id="stage-upload" data-status="pending"><span class="mark" aria-hidden="true"></span><span class="text">Upload</span></li>
+          <li id="stage-check" data-status="pending"><span class="mark" aria-hidden="true"></span><span class="text">Check the video</span></li>
+          <li id="stage-wait" data-status="pending" hidden><span class="mark" aria-hidden="true"></span><span class="text"></span></li>
+          <li id="stage-faces" data-status="pending"><span class="mark" aria-hidden="true"></span><span class="text">Find faces</span></li>
+          <li id="stage-score" data-status="pending"><span class="mark" aria-hidden="true"></span><span class="text">Score faces</span></li>
+        </ol>
+        <div class="track" aria-hidden="true"><div class="fill" id="progress-fill"></div></div>
+        <p class="visually-hidden" role="status" id="progress-status"></p>
+      </div>
+
+      <div id="result" class="result" hidden aria-live="polite">
+        <h2 id="verdict"></h2>
+        <p id="verdict-status" class="muted"></p>
+        <p id="agreement" class="agreement" hidden></p>
+
+        <div id="assessed" hidden>
+          <div class="meter" aria-hidden="true">
+            <div class="meter-fill" id="meter-fill"></div>
+            <div class="meter-threshold" id="meter-threshold"></div>
+          </div>
+          <div class="meter-scale muted small" aria-hidden="true"><span>0</span><span id="threshold-label"></span><span>1</span></div>
+
+          <dl class="facts">
+            <div><dt>Score</dt><dd id="fact-score"></dd></div>
+            <div><dt>Faces used</dt><dd id="fact-faces"></dd></div>
+            <div><dt>Time</dt><dd id="fact-time"></dd></div>
+            <div><dt>Model</dt><dd id="fact-model"></dd></div>
+          </dl>
+
+          <div id="compare" class="compare" hidden>
+            <h3 class="compare-title">All models</h3>
+            <table class="models">
+              <thead><tr><th scope="col">Model</th><th scope="col">Verdict</th><th scope="col">Score</th></tr></thead>
+              <tbody id="model-rows"></tbody>
+            </table>
+            <p class="muted small">Each score is compared with that model's own threshold. The CNNs flagged most real videos as fake on a dataset they didn't see in training, so GenD-CLIP gives the verdict.</p>
+          </div>
+        </div>
+
+        <div id="tips" class="tips" hidden>
+          <p>Try a clip where:</p>
+          <ul>
+            <li>One face is large and facing the camera.</li>
+            <li>The face is visible for most of the clip.</li>
+            <li>Lighting is even and the video isn't heavily compressed.</li>
+          </ul>
+        </div>
+
+        <p class="note" id="note">Not proof. Check the source and context too.</p>
+        <div class="actions">
+          <button id="again" type="button" class="button primary">Choose another video</button>
+        </div>
+
+        <details class="how" id="how">
+          <summary>How to read this</summary>
+          <ul>
+            <li>The score is the model's average fake probability over the face frames it used: near 0 looks authentic, near 1 looks swapped.</li>
+            <li>The verdict comes from GenD-CLIP. It compares the score with a threshold chosen on validation videos before testing.</li>
+            <li>All three models score the same faces, each against its own threshold. GenD-CLIP leads because it held up best on videos unlike its training data; the others are there to compare.</li>
+            <li>Each bar under the video is one sampled frame. Its height is that frame's score and the line marks the threshold. Mostly tall bars mean a steady signal; a few tall bars mean only some moments drove the result. Select a bar to jump to that moment.</li>
+            <li>Only the main face is checked. Lip-sync edits, cloned voices and edits elsewhere in the frame aren't detected.</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <section id="about" class="about" aria-labelledby="about-title">
+    <h2 id="about-title">About the model</h2>
+    <p id="model-line" class="muted">Checking which detector is installed…</p>
+    <p>Up to 32 frames are sampled evenly from the video. In each one, RetinaFace finds the largest face, which is aligned, cropped and scored. At least 8 usable face frames are needed for a result.</p>
+    <p>The detectors were trained on face crops from 20,036 videos (HiDF, RTFS-10K and SDFVD) and tested on held-out HiDF videos and on DeepfakeTIMIT, a dataset none of them saw in training.</p>
+    <div class="table-wrap">
+      <table>
+        <caption class="muted small">Test accuracy at each model's validation threshold, and DeepfakeTIMIT AUROC. The app runs all three.</caption>
+        <thead><tr><th scope="col">Model</th><th scope="col">HiDF</th><th scope="col">DeepfakeTIMIT</th><th scope="col">AUROC</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">EfficientNet-B0</th><td>0.970</td><td>0.568</td><td>0.616</td></tr>
+          <tr><th scope="row">Xception</th><td>0.970</td><td>0.635</td><td>0.710</td></tr>
+          <tr><th scope="row">GenD-CLIP</th><td>1.000</td><td>0.728</td><td>0.976</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>On DeepfakeTIMIT, GenD-CLIP flagged no real videos but missed more than half of the swapped ones at its original threshold. Scores on videos unlike the training data are less reliable.</p>
+    <p>The score reflects the model's face-swap assessment. It doesn't measure certainty or check the rest of the video.</p>
+    <p class="muted">Your upload is deleted as soon as the assessment ends. Nothing is stored.</p>
+  </section>
+
+  <script src="static/app.js"></script>
+</body>
+</html>

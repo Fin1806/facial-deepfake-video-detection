@@ -24,10 +24,15 @@ def sync(device):
         torch.cuda.synchronize(device)
 
 
-@torch.inference_mode()
 def score_crops(model, architecture, images, device, batch_size=8, transform=None):
     if len(images) < MIN_CROPS:
         return None
+    return frame_scores(model, architecture, images, device, batch_size, transform).mean().item()
+
+
+@torch.inference_mode()
+def frame_scores(model, architecture, images, device, batch_size=8, transform=None):
+    """Fake probability of each face crop, in input order."""
     transform = transform or image_transform(architecture)
     batches = []
     for start in range(0, len(images), batch_size):
@@ -42,7 +47,7 @@ def score_crops(model, architecture, images, device, batch_size=8, transform=Non
     scores = torch.cat(batches)
     if not torch.isfinite(scores).all():
         raise FloatingPointError("Non-finite detector scores")
-    return scores.mean().item()
+    return scores
 
 
 def prediction_row(row, info, score, processing_seconds):

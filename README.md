@@ -21,3 +21,33 @@ A university deep learning project that uses EfficientNet-B0 transfer learning t
 ## Run the protocol tests
 
     python -m unittest discover -s tests
+
+## Web app
+
+The app (`app.py`, `web/`) scores whether the main face in an MP4 of up to 60 seconds was swapped. It finds the faces once, scores them with every model in the bundle, and takes the verdict from the main model (GenD-CLIP by default); the others are shown for comparison. It only runs trained checkpoints from a bundle in `deployment/`, which is kept out of git.
+
+1. Download the run folders to deploy from your Drive: `G1-full`, `X1-full` and `E1-full` in `work/deep-fake-final-project-v1/full/comparison-01/runs/`. Each holds `result.json` and its `best-epoch-*.pt`.
+2. Bundle them. This checks each checkpoint's SHA-256 against its `result.json` and needs no PyTorch. Add `--main <run>` to take the verdict from another run:
+
+        python -m deepfake bundle-run --run path/to/G1-full path/to/X1-full path/to/E1-full
+
+3. Run it locally with the packages from `requirements.txt` installed, then open http://127.0.0.1:7860:
+
+        python app.py
+
+   Or with Docker, which also downloads the GenD base into the image:
+
+        docker build -t faceswap-scan . && docker run -p 7860:7860 faceswap-scan
+
+## Deploy to a Hugging Face Space
+
+1. Create a Space on huggingface.co with the Docker SDK and a blank template, on the free CPU hardware.
+2. Stage only what the Space needs (app, package, web page and bundle) into an empty folder:
+
+        python -m deepfake stage-space --out ../faceswap-space
+
+3. Upload it, after signing in with `hf auth login`:
+
+        hf upload <your-username>/<space-name> ../faceswap-space . --repo-type space
+
+The Space builds the image (several minutes, since it includes the 1.22 GB GenD base), starts the app on port 7860 and loads the model in the background so the first visitor doesn't wait for it. A free Space sleeps after 48 hours without visitors and takes a minute or two to wake.
