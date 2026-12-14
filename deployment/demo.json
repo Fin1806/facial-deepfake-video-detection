@@ -1,0 +1,40 @@
+{
+  "models": [
+    {
+      "run": "G1-full",
+      "model": "gend_clip",
+      "main": true,
+      "best_epoch": 1,
+      "val_auc": 1.0,
+      "threshold": 0.44701600074768066,
+      "checkpoint": "G1-full/best-epoch-1.pt",
+      "checkpoint_sha256": "a34b4b1e6750f2cca3cf79b9d845fc8dbf7462fe3e9c63bc35c6368036777913",
+      "file": "G1-full.pt"
+    },
+    {
+      "run": "X1-full",
+      "model": "xception",
+      "main": false,
+      "best_epoch": 3,
+      "val_auc": 0.9803999999999999,
+      "threshold": 0.6348898410797119,
+      "checkpoint": "X1-full/best-epoch-3.pt",
+      "checkpoint_sha256": "80d854b01918ad0a4554b179118abb74ee09efc44376c8cd24848fd281d91be7",
+      "file": "X1-full.pt"
+    },
+    {
+      "run": "E1-full",
+      "model": "efficientnet_b0",
+      "main": false,
+      "best_epoch": 3,
+      "val_auc": 0.9967999999999999,
+      "threshold": 0.33959588408470154,
+      "checkpoint": "E1-full/best-epoch-3.pt",
+      "checkpoint_sha256": "ceaf12760bf8fd80e0d6938489a560adba98ad8fb4820cbc404fe3621c3d2865",
+      "file": "E1-full.pt"
+    }
+  ],
+  "batch_size": 8,
+  "gend_base": "yermandy/GenD_CLIP_L_14@891ce014a0308386c4d7d25b3dcf436a22db5504",
+  "policy": "Validation-selected checkpoints of the reported training runs; the main run gives the verdict"
+}

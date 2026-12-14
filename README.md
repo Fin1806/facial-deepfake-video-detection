@@ -51,3 +51,14 @@ The app (`app.py`, `web/`) scores whether the main face in an MP4 of up to 60 se
         hf upload <your-username>/<space-name> ../faceswap-space . --repo-type space
 
 The Space builds the image (several minutes, since it includes the 1.22 GB GenD base), starts the app on port 7860 and loads the model in the background so the first visitor doesn't wait for it. A free Space sleeps after 48 hours without visitors and takes a minute or two to wake.
+
+## Deploy to Streamlit Community Cloud
+
+This branch (`streamlit-deploy`) also has `streamlit_app.py`, which runs the same models and scoring (`deepfake/service.py`) with a Streamlit interface in the same design. Streamlit Community Cloud is free and builds straight from GitHub.
+
+1. The bundle of `G1-full`, `X1-full` and `E1-full` (about 100 MB, mostly Xception) is already committed in `deployment/`, which this branch tracks. If you bundle different runs, commit `deployment/` again.
+
+2. Push the branch to GitHub: `git push -u origin streamlit-deploy`.
+3. On share.streamlit.io, choose Create app, pick this repository, the `streamlit-deploy` branch and `streamlit_app.py`. Under Advanced settings, choose Python 3.12.
+
+The first boot installs CPU-only PyTorch (from `requirements.txt`) and the system libraries in `packages.txt`, then downloads the 1.22 GB GenD base from Hugging Face. The models load in the background on startup. Community Cloud gives each app up to 2.7 GB of memory, and an app sleeps after 12 hours without visitors.

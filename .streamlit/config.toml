@@ -1,0 +1,36 @@
+# Phosphor Slate design profile: https://app.notion.com/p/43526519f89d81dda57bd8e6f0d75011
+[server]
+maxUploadSize = 50
+enableStaticServing = true
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "dark"
+primaryColor = "#3DDC84"
+backgroundColor = "#0B0F0C"
+secondaryBackgroundColor = "#111A14"
+textColor = "#C9F5D6"
+borderColor = "#1F3326"
+linkColor = "#C9F5D6"
+font = "Plex Mono, ui-monospace, monospace"
+headingFont = "Plex Mono, ui-monospace, monospace"
+codeFont = "Plex Mono, ui-monospace, monospace"
+baseRadius = "2px"
+showWidgetBorder = true
+
+[[theme.fontFaces]]
+family = "Plex Mono"
+url = "app/static/IBMPlexMono-Regular.woff2"
+weight = 400
+
+[[theme.fontFaces]]
+family = "Plex Mono"
+url = "app/static/IBMPlexMono-Medium.woff2"
+weight = 500
+
+[[theme.fontFaces]]
+family = "Plex Mono"
+url = "app/static/IBMPlexMono-SemiBold.woff2"
+weight = 600
