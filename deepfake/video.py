@@ -39,7 +39,10 @@ class FaceCropper:
         from facexlib.detection import init_detection_model
 
         self.device = torch.device(device)
-        self.detector = init_detection_model("retinaface_mobile0.25", device=self.device)
+        weights_dir = Path(torch.hub.get_dir()) / "checkpoints"
+        self.detector = init_detection_model(
+            "retinaface_mobile0.25", device=self.device, model_rootpath=weights_dir
+        )
         self.lock = Lock()
 
     @torch.inference_mode()
