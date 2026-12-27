@@ -3,6 +3,6 @@ __pycache__/
 .ipynb_checkpoints/
 data/
 work/
-deployment/
+# deployment/ is tracked: Streamlit Community Cloud runs from this repository.
 .env
 usability_feedback.csv
