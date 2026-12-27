@@ -8,9 +8,16 @@ A university deep learning project that detects face-swapped videos. The final n
 
 - [Final project: EfficientNet-B0, Xception, and GenD-CLIP](https://colab.research.google.com/github/Fin1806/facial-deepfake-video-detection/blob/main/Deep%20Fake%20Final%20Project.ipynb)
 - [HiDF, RTFS10K, and SDFVD training](https://colab.research.google.com/github/Fin1806/facial-deepfake-video-detection/blob/main/HiDF_RTFS10K_SDFVD_Full_Training.ipynb)
-- [HiDF training and DeepfakeTIMIT evaluation](https://colab.research.google.com/github/Fin1806/facial-deepfake-video-detection/blob/main/HiDF_Training_DeepfakeTIMIT_Test.ipynb)
-- [DeepfakeTIMIT pilot](https://colab.research.google.com/github/Fin1806/facial-deepfake-video-detection/blob/main/DeepfakeTIMIT_Pilot.ipynb)
-- [Original project notebook](https://colab.research.google.com/github/Fin1806/facial-deepfake-video-detection/blob/main/Final_Project.ipynb)
+
+Earlier notebooks, kept in `archive/`:
+
+- [HiDF training and DeepfakeTIMIT evaluation](https://colab.research.google.com/github/Fin1806/facial-deepfake-video-detection/blob/main/archive/HiDF_Training_DeepfakeTIMIT_Test.ipynb)
+- [DeepfakeTIMIT pilot](https://colab.research.google.com/github/Fin1806/facial-deepfake-video-detection/blob/main/archive/DeepfakeTIMIT_Pilot.ipynb)
+- [Original project notebook](https://colab.research.google.com/github/Fin1806/facial-deepfake-video-detection/blob/main/archive/Final_Project.ipynb)
+
+## Web app
+
+The Streamlit app and its trained models are on the [`streamlit-deploy`](https://github.com/Fin1806/facial-deepfake-video-detection/tree/streamlit-deploy) branch. Streamlit Community Cloud deploys from that branch, so keep it and its `streamlit_app.py` in place or the app link will stop working.
 
 ## Run in Colab
 
